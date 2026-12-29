@@ -349,11 +349,19 @@ subtest 'File hygiene, POD header, HTML tag balance & hot-reload safety' => sub 
     }
   }
 
+  # Simulate another FHEM module (e.g. JSON / JSON::XS) having imported decode_json ($) into main::
+  {
+    package main;
+    eval 'sub decode_json ($) { return $_[0]; } sub encode_json ($) { return $_[0]; }';
+  }
+
   # Load and hot-reload module with warning capture
   my @warns = ();
   local $SIG{__WARN__} = sub { push(@warns, @_); };
 
   ok(eval { require $MODULE_PM; 1; }, 'Initial require succeeds') or diag($@);
+  my @initProtoWarns = grep { /Prototype mismatch/i } @warns;
+  is(scalar(@initProtoWarns), 0, 'Zero prototype mismatch warnings against existing main::decode_json ($)');
   my %mod = ();
   main::APC_SNMP_Initialize(\%mod);
   is($mod{DefFn},      'APC_SNMP_Define',   'DefFn registered');

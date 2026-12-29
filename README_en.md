@@ -70,8 +70,9 @@ shutdown restart
 *(For minor updates of this module alone after `update all ...`, `reload 72_APC_SNMP` can optionally be used; `shutdown restart` is recommended for major upgrades.)*
 
 ### Optional Server-Side Syntax Check (Linux FHEM Host)
+Because FHEM's `Blocking.pm` expects core globals declared by `fhem.pl`, run the standalone CLI check with core stubs:
 ```bash
-perl -I/opt/fhem -I/opt/fhem/FHEM -c /opt/fhem/FHEM/72_APC_SNMP.pm
+perl -I/opt/fhem -I/opt/fhem/FHEM -e 'use vars qw(%defs %attr %cmds %modules $readingFnAttributes $init_done); sub Log($$){} sub Log3($$$){} sub fhemFork(){} require "/opt/fhem/FHEM/72_APC_SNMP.pm"; print "72_APC_SNMP.pm syntax OK\n";'
 ```
 
 ---

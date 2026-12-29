@@ -33,8 +33,8 @@ package main;
 use strict;
 use warnings;
 use Blocking;
-use JSON::PP qw(encode_json decode_json);
-use MIME::Base64 qw(encode_base64 decode_base64);
+use JSON::PP ();
+use MIME::Base64 ();
 
 my $APC_SNMP_VERSION = '1.0.0';
 
@@ -845,14 +845,14 @@ sub APC_SNMP_SetSecret {
 
 sub APC_SNMP_EncodePayload {
   my ($data) = @_;
-  my $json = encode_json($data);
-  return encode_base64($json, '');
+  my $json = JSON::PP::encode_json($data);
+  return MIME::Base64::encode_base64($json, '');
 }
 
 sub APC_SNMP_DecodePayload {
   my ($encoded) = @_;
   return undef if (!defined($encoded) || $encoded eq '');
-  my $data = eval { decode_json(decode_base64($encoded)) };
+  my $data = eval { JSON::PP::decode_json(MIME::Base64::decode_base64($encoded)) };
   return $data;
 }
 
@@ -1534,7 +1534,7 @@ sub APC_SNMP_PollDone {
 }
 
 sub APC_SNMP_PollAbort {
-  my ($hash) = @_;
+  my ($hash, $reason) = @_;
   return if (!defined($hash) || ref($hash) ne 'HASH');
   my $name = $hash->{NAME};
   return if (!defined($defs{$name}));
@@ -1542,7 +1542,8 @@ sub APC_SNMP_PollAbort {
   delete($hash->{helper}{RUNNING_PID});
   return if (IsDisabled($name));
 
-  APC_SNMP_HandlePollError($hash, 'BlockingCall timeout');
+  my $err = (defined($reason) && $reason ne '') ? "BlockingCall aborted ($reason)" : 'BlockingCall timeout';
+  APC_SNMP_HandlePollError($hash, $err);
   APC_SNMP_SchedulePoll($hash, APC_SNMP_GetInterval($hash));
   return;
 }
@@ -1681,17 +1682,18 @@ sub APC_SNMP_WriteDone {
 }
 
 sub APC_SNMP_WriteAbort {
-  my ($hash) = @_;
+  my ($hash, $reason) = @_;
   return if (!defined($hash) || ref($hash) ne 'HASH');
   my $name = $hash->{NAME};
   return if (!defined($defs{$name}));
 
   delete($hash->{helper}{WRITE_PID});
+  my $err = (defined($reason) && $reason ne '') ? "SNMP write aborted ($reason)" : 'SNMP write timeout';
   readingsBeginUpdate($hash);
-  readingsBulkUpdate($hash, 'last_command', 'ERROR (BlockingCall timeout)');
-  readingsBulkUpdate($hash, 'last_error', 'SNMP write timeout');
+  readingsBulkUpdate($hash, 'last_command', "ERROR ($err)");
+  readingsBulkUpdate($hash, 'last_error', $err);
   readingsEndUpdate($hash, 1);
-  Log3 $name, 2, "$name: SNMP write BlockingCall timed out";
+  Log3 $name, 2, "$name: $err";
   return;
 }
 
