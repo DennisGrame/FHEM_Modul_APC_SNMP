@@ -152,12 +152,12 @@ my %APC_SNMP_STATUS_MAP = (
     18 => 'Energiesparmodus',
     19 => 'Spot-Modus',
     20 => 'eConversion',
-    21 => 'Ladegeraet Spot-Modus',
+    21 => 'Ladegerät Spot-Modus',
     22 => 'Wechselrichter Spot-Modus',
     23 => 'Aktive Last',
     24 => 'Akkuentladung Spot-Modus',
     25 => 'Wechselrichter-Standby',
-    26 => 'Nur Ladegeraet',
+    26 => 'Nur Ladegerät',
   },
 );
 
@@ -2369,7 +2369,7 @@ sub APC_SNMP_FormatStatusReport {
 =pod
 =item device
 =item summary Monitor and control APC UPS devices via PowerNet-MIB / SNMP
-=item summary_DE APC-USV-Geraete ueber PowerNet-MIB / SNMP ueberwachen und steuern
+=item summary_DE APC-USV-Geräte über PowerNet-MIB / SNMP überwachen und steuern
 
 =begin html
 
