@@ -1,0 +1,8 @@
+FHEM 72_APC_SNMP last change:
+2026-12-29
+ - feature: 72_APC_SNMP: Initial release v1.0.0 — native non-blocking FHEM device module for APC UPS with Network Management Card (NMC1/NMC2/NMC3) via PowerNet-MIB / SNMPv1/v2c/v3
+ - feature: 72_APC_SNMP: Adaptive OID auto-discovery with High-Precision -> Standard fallback and SNMPv1 noSuchName single-OID recovery
+ - feature: 72_APC_SNMP: Strict credential isolation via FHEM setKeyValue/getKeyValue (never stored in fhem.cfg or logged)
+ - feature: 72_APC_SNMP: Real active power (direct or load_pct * rated_power_w) and drift-free daily/monthly/yearly kWh counters (hardware counter + trapezoidal integration fallback)
+ - feature: 72_APC_SNMP: Auto-discovered 3-phase metrics, switchable outlet groups, and AP9631/AP9641/AP9619 environmental sensors (UIO & IEM)
+ - feature: 72_APC_SNMP: Optional gated SNMP write commands (selfTest, runtimeCalibration, outletGroup) and bilingual English/German status texts & Commandref
